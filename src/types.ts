@@ -93,14 +93,30 @@ export interface SceneEvent {
   near: string
 }
 
+/** What one approach's traffic signal is showing. */
+export interface Light {
+  ball: 'red' | 'yellow' | 'green' | 'red-flash' | 'yellow-flash' | 'off'
+  /** Left-turn arrow section, for signals that have one. */
+  arrow?: 'red' | 'yellow' | 'green' | 'yellow-flash' | 'off'
+}
+
+export interface SignalChange {
+  at: number
+  set: Partial<Record<Approach, Light>>
+}
+
 export interface Playback {
   tracks: Track[]
   events?: SceneEvent[]
+  /** Traffic-light changes over time (signal-controlled scenes only). */
+  signals?: SignalChange[]
 }
 
 export interface SceneSpec {
   layout: 'intersection'
   control: 'all-way-stop' | 'two-way-stop' | 'signal' | 'uncontrolled'
+  /** Starting lights for a signal-controlled intersection. */
+  signals?: Partial<Record<Approach, Light>>
   /** For a two-way stop: which approaches have the stop signs. */
   stopsOn?: Approach[]
   vehicles: SceneVehicle[]

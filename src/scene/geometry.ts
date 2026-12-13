@@ -13,7 +13,7 @@ export const STOP_LINE = XWALK_IN + XWALK_W + 12
 /** Visual rotation (clockwise, degrees) that maps the south approach onto each approach. */
 export const ROTATION: Record<Approach, number> = { south: 0, west: 90, north: 180, east: 270 }
 
-function rotate(x: number, y: number, deg: number) {
+export function rotate(x: number, y: number, deg: number) {
   const a = (deg * Math.PI) / 180
   const dx = x - C
   const dy = y - C
@@ -27,7 +27,7 @@ export interface Pose {
   angle: number
 }
 
-const LANE_X = C + LANE / 2 // northbound lane in the south-approach frame
+export const LANE_X = C + LANE / 2 // northbound lane in the south-approach frame
 const TURN_Y = C + LANE / 2 + LANE // where turns start (south frame)
 const R_RIGHT = LANE
 const R_LEFT = LANE * 2

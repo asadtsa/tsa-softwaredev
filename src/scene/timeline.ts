@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Playback, SceneSpec, Track } from '../types'
+import type { Approach, Light, Playback, SceneSpec, Track } from '../types'
 
 const EASE: Record<NonNullable<Track['ease']>, (t: number) => number> = {
   linear: (t) => t,
@@ -32,7 +32,22 @@ export function valuesAt(base: Record<string, number>, tracks: Track[], t: numbe
 }
 
 export const playbackEnd = (pb?: Playback) =>
-  Math.max(0, ...(pb?.tracks ?? []).map((t) => t.start + t.dur), ...(pb?.events ?? []).map((e) => e.at + 1.2))
+  Math.max(
+    0,
+    ...(pb?.tracks ?? []).map((t) => t.start + t.dur),
+    ...(pb?.events ?? []).map((e) => e.at + 1.2),
+    ...(pb?.signals ?? []).map((s) => s.at + 0.4),
+  )
+
+/** Every approach's light at time t. */
+export function signalsAt(scene: SceneSpec, pb: Playback | undefined, t: number) {
+  const out: Partial<Record<Approach, Light>> = { ...scene.signals }
+  for (const ch of [...(pb?.signals ?? [])].sort((a, b) => a.at - b.at)) {
+    if (ch.at > t) break
+    Object.assign(out, ch.set)
+  }
+  return out
+}
 
 /** Joins the intro and an outcome into one timeline; the outcome starts when the intro ends. */
 export function joinPlayback(intro: Playback | undefined, outcome: Playback | undefined) {
@@ -42,6 +57,7 @@ export function joinPlayback(intro: Playback | undefined, outcome: Playback | un
     playback: {
       tracks: [...(intro?.tracks ?? []), ...(outcome?.tracks ?? []).map((t) => ({ ...t, start: t.start + offset }))],
       events: [...(intro?.events ?? []), ...(outcome?.events ?? []).map((e) => ({ ...e, at: e.at + offset }))],
+      signals: [...(intro?.signals ?? []), ...(outcome?.signals ?? []).map((s) => ({ ...s, at: s.at + offset }))],
     } satisfies Playback,
   }
 }

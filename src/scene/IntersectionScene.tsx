@@ -3,7 +3,8 @@ import { Vehicle, VehicleDefs, VEHICLE_SIZE } from './Vehicle'
 import { Pedestrian } from './Pedestrian'
 import { Canopies, Ground, GroundDefs } from './Ground'
 import { pedestrianPose, stopOffset, vehiclePose } from './geometry'
-import { initialValues, valuesAt } from './timeline'
+import { initialValues, signalsAt, valuesAt } from './timeline'
+import { SignalHeads, SignalPanel } from './Signals'
 import './scene.css'
 
 interface Props {
@@ -36,9 +37,12 @@ export function IntersectionScene({ scene, playback, t = 0, className, quiet, se
   )
   const pedPoses = Object.fromEntries((scene.pedestrians ?? []).map((p) => [p.id, pedestrianPose(p.leg, now[p.id])]))
   const at = (id: string) => poses[id] ?? pedPoses[id]
+  const lights = scene.control === 'signal' ? signalsAt(scene, playback, t) : null
+  const player = scene.vehicles.find((v) => v.player)
+  const [vx, vy, vw] = scene.view === 'wide' ? [40, 80, 920] : [170, 170, 660]
 
   return (
-    <svg className={`scene ${className ?? ''}`} viewBox={scene.view === 'wide' ? '40 40 920 920' : '170 170 660 660'} role="img" aria-label={describe(scene)}>
+    <svg className={`scene ${className ?? ''}`} viewBox={`${vx} ${vy} ${vw} ${vw}`} role="img" aria-label={describe(scene)}>
       <defs>
         <VehicleDefs />
         <GroundDefs />
@@ -95,8 +99,10 @@ export function IntersectionScene({ scene, playback, t = 0, className, quiet, se
         )
       })}
 
+      {lights && <SignalHeads lights={lights} />}
       <Canopies />
       <rect x="0" y="0" width="1000" height="1000" fill="url(#vignette)" pointerEvents="none" />
+      {lights && player && <SignalPanel light={lights[player.approach]} x={vx + vw - 14 * (vw / 660)} y={vy + 14 * (vw / 660)} scale={vw / 660} />}
 
       {events.map((e, i) => {
         const p = at(e.near)

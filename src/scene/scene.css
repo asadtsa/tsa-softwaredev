@@ -143,3 +143,22 @@
     animation: none;
   }
 }
+
+.lamp-flash {
+  animation: lamp 1s steps(1, end) infinite;
+}
+@keyframes lamp {
+  50% {
+    opacity: 0.12;
+  }
+}
+.panel-caption {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lamp-flash {
+    animation: none;
+  }
+}
