@@ -1,4 +1,4 @@
-import type { Playback, SceneSpec, SceneVehicle } from '../types'
+import type { Playback, IntersectionSpec, SceneVehicle } from '../types'
 import { Vehicle, VehicleDefs, VEHICLE_SIZE } from './Vehicle'
 import { Pedestrian } from './Pedestrian'
 import { Canopies, Ground, GroundDefs } from './Ground'
@@ -8,7 +8,7 @@ import { SignalHeads, SignalPanel } from './Signals'
 import './scene.css'
 
 interface Props {
-  scene: SceneSpec
+  scene: IntersectionSpec
   /** Timeline to evaluate at `t`. Without one the scene is drawn in its starting state. */
   playback?: Playback
   t?: number
@@ -145,7 +145,7 @@ export function IntersectionScene({ scene, playback, t = 0, className, quiet, se
   )
 }
 
-function describe(scene: SceneSpec) {
+function describe(scene: IntersectionSpec) {
   const ctrl = { 'all-way-stop': 'four-way stop', 'two-way-stop': 'two-way stop', signal: 'signalled', uncontrolled: 'uncontrolled' }[scene.control]
   const cars = scene.vehicles.map((v) => `${v.player ? 'your car' : `a ${v.kind}`} coming from the ${v.approach}`).join(', ')
   const people = scene.pedestrians?.length ? `, and ${scene.pedestrians.length} pedestrian${scene.pedestrians.length > 1 ? 's' : ''} at a crosswalk` : ''

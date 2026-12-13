@@ -162,3 +162,15 @@
     animation: none;
   }
 }
+
+.mirror-zone {
+  fill: rgba(111, 211, 255, 0.16);
+  stroke: rgba(111, 211, 255, 0.5);
+  stroke-width: 1.5;
+}
+.blind-zone {
+  fill: rgba(255, 199, 44, 0.24);
+  stroke: #ffc72c;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}

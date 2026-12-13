@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import type { Approach, SceneSpec } from '../types'
+import type { Approach, IntersectionSpec } from '../types'
 import { C, FILLET, ROAD, ROTATION, STOP_LINE, WALK, XWALK_IN, XWALK_W, laneSpot } from './geometry'
 
 // Everything in the scene that never moves: ground, roads, markings, signs, houses.
@@ -48,7 +48,7 @@ export function GroundDefs() {
   )
 }
 
-export const Ground = memo(function Ground({ scene }: { scene: SceneSpec }) {
+export const Ground = memo(function Ground({ scene }: { scene: IntersectionSpec }) {
   const stops: Approach[] =
     scene.control === 'all-way-stop' ? ['south', 'north', 'east', 'west'] : scene.control === 'two-way-stop' ? (scene.stopsOn ?? ['north', 'south']) : []
   return (
@@ -132,7 +132,7 @@ function SidewalkJoints() {
   return <path d={lines.join('')} stroke="#b3afa6" strokeWidth="1.2" fill="none" />
 }
 
-function Markings({ control, stops }: { control: SceneSpec['control']; stops: Approach[] }) {
+function Markings({ control, stops }: { control: IntersectionSpec['control']; stops: Approach[] }) {
   const paint = '#F2F1EC'
   const yellow = '#E8B923'
   const parts: React.ReactNode[] = []

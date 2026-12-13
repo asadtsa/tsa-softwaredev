@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { Playback, SceneSpec } from '../types'
 import { IntersectionScene } from './IntersectionScene'
+import { RoadScene } from './RoadScene'
 import { joinPlayback, playbackEnd, reducedMotion, useClock } from './timeline'
 import './stage.css'
 
@@ -45,15 +46,19 @@ export function SceneStage({ scene, outcome, runKey, onDone, status, statusTone 
 
   return (
     <div className="stage">
-      <IntersectionScene
-        scene={scene}
-        playback={playback}
-        t={t}
-        quiet={quiet}
-        selectable={playing ? [] : selectable}
-        selected={selected}
-        onSelect={onSelect}
-      />
+      {scene.layout === 'road' ? (
+        <RoadScene scene={scene} playback={playback} t={t} quiet={quiet} selectable={playing ? [] : selectable} selected={selected} onSelect={onSelect} />
+      ) : (
+        <IntersectionScene
+          scene={scene}
+          playback={playback}
+          t={t}
+          quiet={quiet}
+          selectable={playing ? [] : selectable}
+          selected={selected}
+          onSelect={onSelect}
+        />
+      )}
       {status && <p className={`stage-status tone-${statusTone}`}>{status}</p>}
       {onReplay && !playing && (
         <button className="stage-replay" onClick={onReplay}>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Approach, Light, Playback, SceneSpec, Track } from '../types'
+import type { Approach, IntersectionSpec, Light, Playback, SceneSpec, Track } from '../types'
 
 const EASE: Record<NonNullable<Track['ease']>, (t: number) => number> = {
   linear: (t) => t,
@@ -13,6 +13,14 @@ const EASE: Record<NonNullable<Track['ease']>, (t: number) => number> = {
 /** Starting value of every vehicle (path position) and pedestrian (crosswalk position). */
 export function initialValues(scene: SceneSpec): Record<string, number> {
   const v: Record<string, number> = {}
+  if (scene.layout === 'road') {
+    // `id` tracks position along the road; `id.lane` tracks the lane
+    scene.vehicles.forEach((x) => {
+      v[x.id] = x.s
+      v[`${x.id}.lane`] = x.lane
+    })
+    return v
+  }
   scene.vehicles.forEach((x) => (v[x.id] = -(x.distance ?? 0)))
   scene.pedestrians?.forEach((x) => (v[x.id] = x.at))
   return v
@@ -40,7 +48,7 @@ export const playbackEnd = (pb?: Playback) =>
   )
 
 /** Every approach's light at time t. */
-export function signalsAt(scene: SceneSpec, pb: Playback | undefined, t: number) {
+export function signalsAt(scene: IntersectionSpec, pb: Playback | undefined, t: number) {
   const out: Partial<Record<Approach, Light>> = { ...scene.signals }
   for (const ch of [...(pb?.signals ?? [])].sort((a, b) => a.at - b.at)) {
     if (ch.at > t) break

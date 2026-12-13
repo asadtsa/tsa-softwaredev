@@ -112,7 +112,7 @@ export interface Playback {
   signals?: SignalChange[]
 }
 
-export interface SceneSpec {
+export interface IntersectionSpec {
   layout: 'intersection'
   control: 'all-way-stop' | 'two-way-stop' | 'signal' | 'uncontrolled'
   /** Starting lights for a signal-controlled intersection. */
@@ -129,6 +129,42 @@ export interface SceneSpec {
   pauseForDecision?: boolean
   time?: 'day' | 'dusk'
 }
+
+/* ---------- Multi-lane road (lane changes and merging) ---------- */
+
+export interface RoadVehicle {
+  id: string
+  kind: VehicleKind
+  color: string
+  /** 0 = leftmost lane of your direction. The on-ramp is lane `lanes`. Fractions are mid-lane-change. */
+  lane: number
+  /** Position along the road, in scene units; larger is further ahead. */
+  s: number
+  player?: boolean
+  signal?: 'left' | 'right'
+  tag?: string
+}
+
+export interface RoadSpec {
+  layout: 'road'
+  kind: 'city' | 'highway'
+  /** Lanes going your way. */
+  lanes: number
+  /** Lanes of oncoming traffic, drawn on the left (city roads). */
+  oncomingLanes?: number
+  /** An on-ramp joining on the right: its lane exists from `start` to `end`, tapering over the last stretch. */
+  ramp?: { start: number; end: number }
+  /** The rightmost lane ends at `at`, tapering into the lane beside it. */
+  laneEnds?: { at: number }
+  signs?: { s: number; kind: 'lane-ends' | 'merge' | 'speed'; text?: string }[]
+  vehicles: RoadVehicle[]
+  /** Shade the zones your mirrors cannot see. */
+  showBlindSpots?: boolean
+  intro?: Playback
+  pauseForDecision?: boolean
+}
+
+export type SceneSpec = IntersectionSpec | RoadSpec
 
 export interface Scenario {
   id: string
