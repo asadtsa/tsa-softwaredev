@@ -103,3 +103,26 @@
   padding: 0.15rem 0.6rem 0.05rem;
   border-radius: 999px;
 }
+.hint {
+  margin-top: 0.75rem;
+  font-size: var(--step--1);
+}
+.result {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 3px solid var(--asphalt);
+}
+.result-title {
+  font-size: var(--step-3);
+  margin-top: 0.4rem;
+}
+.verdict-text-correct {
+  color: var(--guide);
+}
+.verdict-text-illegal,
+.verdict-text-unsafe {
+  color: var(--stop);
+}
+.verdict-text-overcautious {
+  color: #9a6b00;
+}

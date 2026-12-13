@@ -1,0 +1,84 @@
+import { useEffect, useRef, useState } from 'react'
+import type { Playback, SceneSpec, Track } from '../types'
+
+const EASE: Record<NonNullable<Track['ease']>, (t: number) => number> = {
+  linear: (t) => t,
+  in: (t) => t * t,
+  out: (t) => 1 - (1 - t) * (1 - t),
+  inout: (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
+  // hard stop: fast early, then a sharp finish
+  brake: (t) => 1 - (1 - t) ** 3,
+}
+
+/** Starting value of every vehicle (path position) and pedestrian (crosswalk position). */
+export function initialValues(scene: SceneSpec): Record<string, number> {
+  const v: Record<string, number> = {}
+  scene.vehicles.forEach((x) => (v[x.id] = -(x.distance ?? 0)))
+  scene.pedestrians?.forEach((x) => (v[x.id] = x.at))
+  return v
+}
+
+/** Resolves all tracks at time t (seconds). Tracks for one id play in start order, each from where the last left off. */
+export function valuesAt(base: Record<string, number>, tracks: Track[], t: number) {
+  const out = { ...base }
+  const sorted = [...tracks].sort((a, b) => a.start - b.start)
+  for (const tr of sorted) {
+    if (t < tr.start) continue
+    const from = out[tr.id] ?? 0
+    const k = tr.dur <= 0 ? 1 : Math.min(1, (t - tr.start) / tr.dur)
+    out[tr.id] = from + (tr.to - from) * EASE[tr.ease ?? 'inout'](k)
+  }
+  return out
+}
+
+export const playbackEnd = (pb?: Playback) =>
+  Math.max(0, ...(pb?.tracks ?? []).map((t) => t.start + t.dur), ...(pb?.events ?? []).map((e) => e.at + 1.2))
+
+/** Joins the intro and an outcome into one timeline; the outcome starts when the intro ends. */
+export function joinPlayback(intro: Playback | undefined, outcome: Playback | undefined) {
+  const offset = playbackEnd(intro)
+  return {
+    offset,
+    playback: {
+      tracks: [...(intro?.tracks ?? []), ...(outcome?.tracks ?? []).map((t) => ({ ...t, start: t.start + offset }))],
+      events: [...(intro?.events ?? []), ...(outcome?.events ?? []).map((e) => ({ ...e, at: e.at + offset }))],
+    } satisfies Playback,
+  }
+}
+
+export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * A clock that runs from `from` to `to` seconds when `runKey` changes.
+ * With reduced motion it jumps straight to the end.
+ */
+export function useClock(from: number, to: number, runKey: string | number) {
+  const [t, setT] = useState(from)
+  const [playing, setPlaying] = useState(true)
+  const raf = useRef(0)
+
+  useEffect(() => {
+    if (reducedMotion() || to <= from) {
+      setT(to)
+      setPlaying(false)
+      return
+    }
+    setT(from)
+    setPlaying(true)
+    const startedAt = performance.now()
+    const tick = (now: number) => {
+      const next = from + (now - startedAt) / 1000
+      if (next >= to) {
+        setT(to)
+        setPlaying(false)
+        return
+      }
+      setT(next)
+      raf.current = requestAnimationFrame(tick)
+    }
+    raf.current = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf.current)
+  }, [from, to, runKey])
+
+  return { t, playing }
+}

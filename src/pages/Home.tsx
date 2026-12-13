@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { IntersectionScene } from '../scene/IntersectionScene'
+import { SceneStage } from '../scene/SceneStage'
 import { SCENARIOS } from '../data/scenarios'
 import { categoryById } from '../data/categories'
 import { computeStats, useAttempts } from '../state/progress'
@@ -41,7 +41,7 @@ export default function Home() {
           )}
         </div>
         <figure className="hero-scene">
-          <IntersectionScene scene={preview} />
+          <SceneStage scene={preview} runKey={0} />
           <figcaption>
             You stopped at the same moment as the pickup on your right. Who goes first?
           </figcaption>

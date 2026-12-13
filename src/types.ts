@@ -34,11 +34,16 @@ export interface Choice {
   explanation: string
   /** Recorded when the choice is a mistake. */
   mistake?: MistakeTag
+  /** Tapping this vehicle in the scene picks this choice. */
+  vehicleId?: string
+  /** What happens in the scene after this decision, starting where the intro ended. */
+  outcome?: Playback
 }
 
 /* ---------- Scene description (rendered by src/scene) ---------- */
 
 export type Approach = 'north' | 'south' | 'east' | 'west'
+export type Movement = 'straight' | 'left' | 'right'
 export type VehicleKind = 'sedan' | 'suv' | 'pickup' | 'bus' | 'police' | 'ambulance'
 
 export interface SceneVehicle {
@@ -47,20 +52,65 @@ export interface SceneVehicle {
   color: string
   /** Side of the intersection the vehicle is coming from. */
   approach: Approach
-  /** Distance back from the stop line, in scene units (0 = at the line). */
+  /** Where it will go through the intersection. Sets the turn signal unless `signal` is given. */
+  movement?: Movement
+  /** Starting distance back from the stop position, in scene units (0 = front at the stop line). */
   distance?: number
   player?: boolean
-  signal?: 'left' | 'right'
-  braking?: boolean
+  signal?: 'left' | 'right' | 'none'
+  /** Lights and siren on (emergency vehicles). */
+  siren?: boolean
   /** Short tag drawn next to the vehicle, e.g. "Arrived 2nd". */
   tag?: string
+}
+
+export interface ScenePedestrian {
+  id: string
+  /** Which leg's crosswalk they use. */
+  leg: Approach
+  /** 0..1 across the crosswalk, measured left to right as seen by a driver on that leg. */
+  at: number
+  shirt?: string
+}
+
+/**
+ * Moves one vehicle or pedestrian over time. Vehicles move along their path
+ * (`to` = distance past the stop position); pedestrians move across their crosswalk (`to` = 0..1).
+ */
+export interface Track {
+  id: string
+  start: number
+  dur: number
+  to: number
+  ease?: 'inout' | 'in' | 'out' | 'linear' | 'brake'
+}
+
+export interface SceneEvent {
+  at: number
+  kind: 'conflict' | 'horn' | 'clear'
+  label: string
+  /** Vehicle or pedestrian the marker is drawn at. */
+  near: string
+}
+
+export interface Playback {
+  tracks: Track[]
+  events?: SceneEvent[]
 }
 
 export interface SceneSpec {
   layout: 'intersection'
   control: 'all-way-stop' | 'two-way-stop' | 'signal' | 'uncontrolled'
+  /** For a two-way stop: which approaches have the stop signs. */
+  stopsOn?: Approach[]
   vehicles: SceneVehicle[]
-  /** Time of day changes lighting. */
+  pedestrians?: ScenePedestrian[]
+  /** Plays when the scenario opens, so the user can watch the situation develop. */
+  intro?: Playback
+  /** 'wide' zooms out to show traffic that is still far away. */
+  view?: 'close' | 'wide'
+  /** Traffic freezes after the intro while the user decides. */
+  pauseForDecision?: boolean
   time?: 'day' | 'dusk'
 }
 

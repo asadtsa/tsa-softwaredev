@@ -1,0 +1,44 @@
+.stage {
+  position: relative;
+}
+.stage-status {
+  position: absolute;
+  left: 0.9rem;
+  top: 0.9rem;
+  margin: 0;
+  padding: 0.35rem 0.8rem 0.25rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: var(--step--1);
+  background: rgba(31, 34, 38, 0.88);
+  color: #fff;
+  pointer-events: none;
+}
+.stage-status.tone-good {
+  background: var(--guide);
+}
+.stage-status.tone-bad {
+  background: var(--stop);
+}
+.stage-status.tone-warn {
+  background: var(--warn);
+  color: var(--ink);
+}
+.stage-replay {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem 0.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(248, 248, 245, 0.94);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px -6px #0008;
+}
+.stage-replay:hover {
+  background: #fff;
+}

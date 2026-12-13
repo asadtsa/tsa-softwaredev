@@ -1,14 +1,27 @@
+import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { scenarioById } from '../data/scenarios'
-import { IntersectionScene } from '../scene/IntersectionScene'
+import { SceneStage } from '../scene/SceneStage'
 import { computeStats, useAttempts } from '../state/progress'
 import { nextScenarioId, scenarioHref } from '../state/session'
-import type { Mode, Verdict } from '../types'
+import type { Choice, Mode, Scenario, Verdict } from '../types'
+import type { Stats } from '../state/progress'
+import type { NavigateFunction } from 'react-router-dom'
 import './Feedback.css'
+
+interface BodyProps {
+  scenario: Scenario
+  choice: Choice
+  right: Choice
+  correct: boolean
+  mode: Mode
+  stats: Stats
+  navigate: NavigateFunction
+}
 
 const HEADLINE: Record<Verdict, string> = {
   correct: 'Safe and correct',
-  illegal: 'Not your turn',
+  illegal: 'Not your right-of-way',
   unsafe: 'Unsafe decision',
   overcautious: 'Too cautious',
 }
@@ -32,6 +45,13 @@ export default function Feedback() {
   }
   const correct = choice.verdict === 'correct'
   const right = scenario.choices.find((c) => c.verdict === 'correct')!
+  return <FeedbackBody key={`${scenario.id}-${choice.id}`} {...{ scenario, choice, right, correct, mode, stats, navigate }} />
+}
+
+function FeedbackBody({ scenario, choice, right, correct, mode, stats, navigate }: BodyProps) {
+  const [showing, setShowing] = useState<'safe' | 'yours'>('safe')
+  const [runKey, setRunKey] = useState(0)
+  const shown = showing === 'safe' ? right : choice
   const next = nextScenarioId(mode, scenario.id, stats, scenario.categoryId)
 
   return (
@@ -86,7 +106,32 @@ export default function Feedback() {
           </div>
         </div>
         <figure className="fb-scene">
-          <IntersectionScene scene={scenario.scene} />
+          {!correct && (
+            <div className="fb-toggle" role="tablist" aria-label="Which decision to show">
+              {(['safe', 'yours'] as const).map((k) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={showing === k}
+                  onClick={() => {
+                    setShowing(k)
+                    setRunKey((r) => r + 1)
+                  }}
+                >
+                  {k === 'safe' ? 'The safe way' : 'Your decision'}
+                </button>
+              ))}
+            </div>
+          )}
+          <SceneStage
+            scene={scenario.scene}
+            outcome={shown.outcome}
+            runKey={runKey}
+            status={showing === 'safe' ? 'The safe way' : 'Your decision'}
+            statusTone={showing === 'safe' ? 'good' : 'bad'}
+            onReplay={() => setRunKey((r) => r + 1)}
+            replayLabel="Watch again"
+          />
         </figure>
       </div>
     </div>
