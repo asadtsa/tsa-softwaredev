@@ -4,6 +4,7 @@ import { SCENARIOS } from '../data/scenarios'
 import { SignPlate } from '../components/SignPlate'
 import { computeStats, resetProgress, useAttempts } from '../state/progress'
 import { scenarioHref } from '../state/session'
+import { Recommendations } from '../components/Recommendations'
 import './Progress.css'
 
 export default function Progress() {
@@ -96,6 +97,11 @@ export default function Progress() {
         </section>
       </div>
 
+      <section className="practice-next">
+        <h2>Practice next</h2>
+        <Recommendations max={4} />
+      </section>
+
       <section className="sessions">
         <h2>Accuracy by session</h2>
         <div className="session-chart" role="img" aria-label={`Accuracy across ${stats.sessions.length} sessions`}>
@@ -103,7 +109,7 @@ export default function Progress() {
             <div key={s.sessionId} className="session-col">
               <span className="session-val">{s.accuracy}%</span>
               <span className="session-bar" style={{ height: `${Math.max(s.accuracy, 4)}%` }} />
-              <span className="session-label muted">#{i + 1}</span>
+              <span className="session-label muted">Session {i + 1}</span>
             </div>
           ))}
         </div>

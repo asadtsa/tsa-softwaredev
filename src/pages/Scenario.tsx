@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { HowItWorks } from '../components/HowItWorks'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { scenarioById } from '../data/scenarios'
 import { categoryById } from '../data/categories'
 import { SceneStage } from '../scene/SceneStage'
 import { recordAttempt } from '../state/progress'
+import { CHALLENGE_LENGTH, challengePosition, recordChallengeResult } from '../state/session'
 import type { Mode, Scenario, Verdict } from '../types'
 import './Scenario.css'
 
@@ -60,6 +62,7 @@ function ScenarioPage({ scenario }: { scenario: Scenario }) {
       mistake: choice.mistake,
       mode,
     })
+    if (mode === 'challenge') recordChallengeResult(scenario.id, choice.verdict === 'correct')
     setPhase(choice.outcome ? 'outcome' : 'done')
     setRunKey((k) => k + 1)
   }
@@ -86,7 +89,11 @@ function ScenarioPage({ scenario }: { scenario: Scenario }) {
   return (
     <div className="wrap page scenario">
       <p className="crumbs">
-        <span className="mode-pill">{MODE_LABEL[mode]} mode</span>
+        <span className="mode-pill">
+          {mode === 'challenge' && challengePosition(scenario.id) > 0
+            ? `Challenge ${challengePosition(scenario.id)} of ${CHALLENGE_LENGTH}`
+            : `${MODE_LABEL[mode]} mode`}
+        </span>
         <span className="muted">{category.name}</span>
       </p>
       <div className="scenario-grid">
@@ -113,6 +120,7 @@ function ScenarioPage({ scenario }: { scenario: Scenario }) {
         </figure>
 
         <section className="scenario-panel" aria-labelledby="q">
+          <HowItWorks canTapCars={vehiclePicks.length > 0} />
           <h1 className="scenario-title">{scenario.title}</h1>
           <p className="situation">{scenario.situation}</p>
 

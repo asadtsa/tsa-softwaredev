@@ -1,9 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { SceneStage } from '../scene/SceneStage'
 import { SCENARIOS } from '../data/scenarios'
-import { categoryById } from '../data/categories'
 import { computeStats, useAttempts } from '../state/progress'
-import { nextScenarioId, scenarioHref } from '../state/session'
+import { scenarioHref, startChallenge as beginChallenge, CHALLENGE_LENGTH } from '../state/session'
+import { Recommendations } from '../components/Recommendations'
 import './Home.css'
 
 export default function Home() {
@@ -12,8 +12,7 @@ export default function Home() {
   const preview = SCENARIOS[0].scene
 
   const startChallenge = () => {
-    const id = nextScenarioId('challenge', null, stats)
-    if (id) navigate(scenarioHref(id, 'challenge'))
+    navigate(scenarioHref(beginChallenge(stats), 'challenge'))
   }
 
   return (
@@ -48,14 +47,11 @@ export default function Home() {
         </figure>
       </section>
 
-      {stats.weakest && (
-        <section className="wrap recommend">
-          <p>
-            You've missed several <strong>{categoryById(stats.weakest).name.toLowerCase()}</strong> scenarios.
-          </p>
-          <Link className="btn btn-primary" to={`/categories/${stats.weakest}`}>
-            Practice this category
-          </Link>
+      {stats.total > 0 && (
+        <section className="wrap recommended">
+          <h2>Practice next</h2>
+          <p className="muted">Picked from your mistakes and the categories you haven't mastered yet.</p>
+          <Recommendations />
         </section>
       )}
 
@@ -69,7 +65,7 @@ export default function Home() {
           </li>
           <li>
             <h3>Challenge</h3>
-            <p>Scenarios from every category, in random order, so you can't predict what's coming.</p>
+            <p>{CHALLENGE_LENGTH} scenarios from every category, in random order, with a score at the end.</p>
             <button className="btn-quiet btn" onClick={startChallenge}>
               Start a challenge
             </button>

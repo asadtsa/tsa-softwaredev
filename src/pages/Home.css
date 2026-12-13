@@ -38,16 +38,22 @@
   font-size: var(--step--1);
 }
 
-.recommend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  background: var(--warn);
-  border-radius: var(--radius-plate);
-  padding: 1rem 1.25rem;
-  margin-bottom: 2rem;
+.recommended {
+  padding-bottom: 2.5rem;
+}
+.recommended h2 {
+  font-size: var(--step-2);
+}
+.recommended > p {
+  margin-top: 0.3rem;
+}
+.recommended .recs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 860px) {
+  .recommended .recs {
+    grid-template-columns: 1fr;
+  }
 }
 
 .modes {

@@ -1,0 +1,23 @@
+.how {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: #fff;
+  border-left: 4px solid var(--you);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  padding: 0.75rem 0.9rem 0.7rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: var(--step--1);
+}
+.how ol {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.2rem;
+}
+.how .btn-quiet {
+  padding: 0.2rem 0.3rem;
+  font-size: var(--step--1);
+  flex: none;
+}

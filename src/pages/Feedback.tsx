@@ -93,6 +93,10 @@ function FeedbackBody({ scenario, choice, right, correct, mode, stats, navigate 
               <button className="btn btn-primary" onClick={() => navigate(scenarioHref(next, mode))}>
                 Next scenario
               </button>
+            ) : mode === 'challenge' ? (
+              <Link className="btn btn-primary" to="/challenge/results">
+                See your challenge results
+              </Link>
             ) : (
               <Link className="btn btn-primary" to={mode === 'practice' ? `/categories/${scenario.categoryId}` : '/progress'}>
                 {mode === 'practice' ? 'Finish category' : 'See your progress'}

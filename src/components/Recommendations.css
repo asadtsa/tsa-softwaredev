@@ -1,0 +1,35 @@
+.recs {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.rec {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.75rem 1rem 0.65rem 0.75rem;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-plate);
+  text-decoration: none;
+}
+.rec:hover {
+  border-color: var(--asphalt);
+}
+.rec svg {
+  flex: none;
+}
+.rec-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.rec-title {
+  font-weight: 700;
+}
+.rec-reason {
+  font-size: var(--step--1);
+}

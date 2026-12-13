@@ -6,6 +6,7 @@ import CategoryDetail from './pages/CategoryDetail'
 import ScenarioPage from './pages/Scenario'
 import Feedback from './pages/Feedback'
 import Progress from './pages/Progress'
+import ChallengeResults from './pages/ChallengeResults'
 import './App.css'
 
 export default function App() {
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/scenario/:scenarioId" element={<ScenarioPage />} />
           <Route path="/scenario/:scenarioId/feedback/:choiceId" element={<Feedback />} />
           <Route path="/progress" element={<Progress />} />
+          <Route path="/challenge/results" element={<ChallengeResults />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
