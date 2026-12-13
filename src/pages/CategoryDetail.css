@@ -1,0 +1,66 @@
+.back {
+  display: inline-block;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+  color: var(--ink-soft);
+}
+.cat-head {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.75rem;
+}
+.scenario-list {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 0;
+  border-top: 3px solid var(--asphalt);
+  counter-reset: s;
+}
+.scenario-list li {
+  border-bottom: 1px solid var(--line);
+  counter-increment: s;
+}
+.scenario-list a {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 0.25rem;
+  text-decoration: none;
+}
+.scenario-list a::before {
+  content: counter(s);
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.scenario-list a:hover .s-title {
+  text-decoration: underline;
+}
+.s-title {
+  font-weight: 700;
+  font-size: var(--step-1);
+}
+.s-status {
+  font-size: var(--step--1);
+  font-weight: 700;
+  padding: 0.2rem 0.6rem 0.1rem;
+  border-radius: 999px;
+  background: var(--line);
+}
+.s-passed {
+  background: #cfe9da;
+  color: var(--guide-dark);
+}
+.s-missed {
+  background: #f6d0d3;
+  color: #8a0c16;
+}
+@media (max-width: 560px) {
+  .scenario-list a {
+    grid-template-columns: 2rem 1fr auto;
+  }
+  .s-level {
+    display: none;
+  }
+}

@@ -1,0 +1,142 @@
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.75rem 0 0;
+  border-top: 3px solid var(--asphalt);
+}
+.totals div {
+  padding: 1rem 1rem 1rem 0;
+}
+.totals div + div {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--line);
+}
+.totals dt {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.totals dd {
+  margin: 0.2rem 0 0;
+  font-size: var(--step-4);
+  font-weight: 800;
+  line-height: 1;
+}
+.totals small {
+  font-size: var(--step-1);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+.progress h2 {
+  font-size: var(--step-1);
+}
+.cat-bars,
+.mistakes {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.cat-bars li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.bar-body {
+  flex: 1;
+}
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 600;
+}
+.bar {
+  height: 10px;
+  background: var(--line);
+  border-radius: 5px;
+  margin-top: 0.3rem;
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--guide);
+}
+
+.mistakes li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.75rem;
+  font-weight: 600;
+}
+.mistake-bar {
+  grid-column: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--stop);
+}
+.mistake-count {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-weight: 800;
+}
+
+.sessions {
+  margin-top: 2.75rem;
+}
+.session-chart {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  height: 180px;
+  margin-top: 1rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--asphalt);
+  overflow-x: auto;
+}
+.session-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 44px;
+}
+.session-bar {
+  width: 28px;
+  background: var(--guide);
+  border-radius: 4px 4px 0 0;
+}
+.session-val {
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.session-label {
+  font-size: var(--step--1);
+}
+.reset {
+  margin-top: 2.5rem;
+}
+
+@media (max-width: 760px) {
+  .progress-grid {
+    grid-template-columns: 1fr;
+  }
+  .totals {
+    grid-template-columns: 1fr;
+  }
+  .totals div + div {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

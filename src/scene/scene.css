@@ -1,0 +1,61 @@
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #5d8a3a;
+  font-family: 'Overpass Variable', system-ui, sans-serif;
+}
+
+.turn-signal {
+  animation: blink 0.9s steps(1, end) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.lightbar-a {
+  animation: blink 0.5s steps(1, end) infinite;
+}
+.lightbar-b {
+  animation: blink 0.5s steps(1, end) infinite reverse;
+  animation-delay: 0.25s;
+}
+
+.player-halo rect {
+  fill: rgba(80, 200, 255, 0.16);
+  stroke: #6fd3ff;
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  animation: march 1.4s linear infinite;
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+.tag rect {
+  fill: rgba(22, 25, 29, 0.86);
+}
+.tag text {
+  fill: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.tag-player rect {
+  fill: #6fd3ff;
+}
+.tag-player text {
+  fill: #0d2a38;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-signal,
+  .lightbar-a,
+  .lightbar-b,
+  .player-halo rect {
+    animation: none;
+  }
+}
