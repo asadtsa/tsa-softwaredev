@@ -143,6 +143,22 @@ export interface RoadVehicle {
   player?: boolean
   signal?: 'left' | 'right'
   tag?: string
+  /** School bus with its stop arm out and red lights flashing. */
+  stopArm?: boolean
+}
+
+export interface RoadPedestrian {
+  id: string
+  kind?: 'adult' | 'child' | 'ball'
+  /** Position along the road. Animate with an `id.s` track. */
+  s: number
+  /**
+   * Across the road, in lane widths from the left edge of your direction:
+   * 0.5 = middle of your leftmost lane, negative = oncoming side, more than `lanes` = right curb and sidewalk.
+   * Animate with an `id` track.
+   */
+  x: number
+  shirt?: string
 }
 
 export interface RoadSpec {
@@ -156,8 +172,15 @@ export interface RoadSpec {
   ramp?: { start: number; end: number }
   /** The rightmost lane ends at `at`, tapering into the lane beside it. */
   laneEnds?: { at: number }
-  signs?: { s: number; kind: 'lane-ends' | 'merge' | 'speed'; text?: string }[]
+  signs?: { s: number; kind: 'lane-ends' | 'merge' | 'speed' | 'crosswalk' | 'school-zone'; text?: string; side?: 'left' | 'right' }[]
+  /** Marked mid-block crosswalks across the whole road. */
+  crosswalks?: number[]
+  /** The rightmost lane is a parking lane. */
+  parking?: boolean
+  /** Show a speedometer for your car, with the limit if given. */
+  speedometer?: { limit?: number; zone?: { start: number; limit: number } }
   vehicles: RoadVehicle[]
+  pedestrians?: RoadPedestrian[]
   /** Shade the zones your mirrors cannot see. */
   showBlindSpots?: boolean
   intro?: Playback

@@ -174,3 +174,11 @@
   stroke-width: 2;
   stroke-dasharray: 6 5;
 }
+.speedo-num {
+  fill: #fff;
+  font-size: 40px;
+  font-weight: 800;
+}
+.speedo-num.over {
+  fill: #ff5a5f;
+}

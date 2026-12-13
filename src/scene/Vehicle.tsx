@@ -17,9 +17,11 @@ interface Props {
   color: string
   braking?: boolean
   signal?: 'left' | 'right'
+  /** School bus: stop arm out, red lights flashing. */
+  stopArm?: boolean
 }
 
-export function Vehicle({ kind, color, braking, signal }: Props) {
+export function Vehicle({ kind, color, braking, signal, stopArm }: Props) {
   const { w, l } = VEHICLE_SIZE[kind]
   const x0 = -w / 2
   const y0 = -l / 2
@@ -62,6 +64,33 @@ export function Vehicle({ kind, color, braking, signal }: Props) {
       <rect x={-x0 - 11} y={-y0 - 3.5} width={8} height={3} rx={1.2} fill={braking ? '#FF2A2A' : '#8E1B1B'} />
       {braking && (
         <ellipse cx={0} cy={-y0 + 8} rx={w * 0.7} ry={10} fill="url(#brake-glow)" />
+      )}
+
+      {stopArm && (
+        <g>
+          {/* stop arm swings out from the driver's side */}
+          <rect x={x0 - 16} y={y0 + 33} width={16} height={3} fill="#2b2d30" />
+          <polygon
+            points={Array.from({ length: 8 }, (_, i) => {
+              const a = (Math.PI / 4) * i + Math.PI / 8
+              return `${x0 - 22 + 11 * Math.cos(a)},${y0 + 34.5 + 11 * Math.sin(a)}`
+            }).join(' ')}
+            fill="#C1121F"
+            stroke="#fff"
+            strokeWidth="1.4"
+          />
+          {[
+            [x0 + 6, y0 + 4],
+            [-x0 - 6, y0 + 4],
+            [x0 + 6, -y0 - 4],
+            [-x0 - 6, -y0 - 4],
+          ].map(([cx, cy], i) => (
+            <g key={i} className="lamp-flash" style={{ animationDelay: i % 2 ? '0.5s' : '0s' }}>
+              <circle cx={cx} cy={cy} r={10} fill="#ff2a2a" opacity="0.35" />
+              <circle cx={cx} cy={cy} r={3.6} fill="#ff2a2a" />
+            </g>
+          ))}
+        </g>
       )}
 
       {/* turn signal: front and rear corner on the signalling side */}

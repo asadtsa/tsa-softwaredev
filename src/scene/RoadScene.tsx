@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { Playback, RoadSpec, RoadVehicle } from '../types'
 import { Vehicle, VehicleDefs, VEHICLE_SIZE } from './Vehicle'
 import { GroundDefs } from './Ground'
+import { Pedestrian } from './Pedestrian'
 import { initialValues, valuesAt } from './timeline'
 import './scene.css'
 
@@ -30,8 +31,10 @@ function layout(scene: RoadSpec) {
   // centre the carriageway, nudged right so the on-ramp has room on screen
   const left = 500 - total / 2 - (scene.ramp ? 40 : 0)
   const xL = left + onc * LANE + median // left edge of your direction
-  const laneX = (lane: number) => xL + LANE / 2 + lane * LANE
-  return { onc, median, left, xL, laneX }
+  /** x of a point `u` lane-widths from your direction's left edge (negative = oncoming side, past the median). */
+  const xOf = (u: number) => (u >= 0 ? xL + u * LANE : xL - median + u * LANE)
+  const laneX = (lane: number) => xOf(lane + 0.5)
+  return { onc, median, left, xL, laneX, xOf }
 }
 
 /** Extra width on the right of your direction at s: +1 lane along the ramp, -1 lane after a lane ends. */
@@ -74,8 +77,10 @@ export function RoadScene({ scene, playback, t = 0, quiet, selectable = [], sele
     const lane = now[`${v.id}.lane`]
     const ds = (s - before[v.id]) / 0.08
     const dl = ((lane - before[`${v.id}.lane`]) / 0.08) * LANE
-    const angle = ds > 5 ? Math.max(-14, Math.min(14, (Math.atan2(dl, ds) * 180) / Math.PI)) : 0
-    return { x: L.laneX(lane), y: Y(s), angle, s, lane, speed: ds }
+    const oncoming = v.lane < 0
+    const fwd = oncoming ? -ds : ds
+    const tilt = fwd > 5 ? Math.max(-14, Math.min(14, (Math.atan2(oncoming ? -dl : dl, fwd) * 180) / Math.PI)) : 0
+    return { x: L.laneX(lane), y: Y(s), angle: (oncoming ? 180 : 0) + tilt, s, lane, speed: fwd }
   }
   const poses = Object.fromEntries(scene.vehicles.map((v) => [v.id, pose(v)]))
 
@@ -122,16 +127,38 @@ export function RoadScene({ scene, playback, t = 0, quiet, selectable = [], sele
       {(scene.signs ?? [])
         .filter((g) => g.s > sMin && g.s < sMax)
         .map((g, i) => (
-          <RoadSign key={i} x={xR(g.s) + 46} y={Y(g.s)} kind={g.kind} text={g.text} />
+          <RoadSign key={i} x={g.side === 'left' ? L.left - 50 : xR(g.s) + 50} y={Y(g.s)} kind={g.kind} text={g.text} />
         ))}
+
+      {(scene.crosswalks ?? [])
+        .filter((c) => c > sMin && c < sMax)
+        .map((c) => (
+          <Crosswalk key={c} y={Y(c)} x1={L.left} x2={xR(c)} />
+        ))}
+
+      {(scene.pedestrians ?? []).map((p) => {
+        const x = L.xOf(now[p.id])
+        const y = Y(now[`${p.id}.s`])
+        const dx = now[p.id] - before[p.id]
+        const ds = now[`${p.id}.s`] - before[`${p.id}.s`]
+        const moving = Math.abs(dx) > 0.0005 || Math.abs(ds) > 0.05
+        const angle = moving ? (Math.atan2(dx * LANE, ds) * 180) / Math.PI : p.x > scene.lanes / 2 ? -90 : 90
+        return (
+          <g key={p.id} transform={`translate(${x} ${y}) rotate(${angle})`}>
+            <Pedestrian shirt={p.shirt ?? '#3d6fb6'} walking={moving && p.kind !== 'ball'} kind={p.kind} />
+          </g>
+        )
+      })}
 
       {player && scene.showBlindSpots && <BlindSpots x={poses[player.id].x} y={poses[player.id].y} l={VEHICLE_SIZE[player.kind].l} />}
 
       {scene.vehicles.map((v) => {
         const p = poses[v.id]
         const { w, l } = VEHICLE_SIZE[v.kind]
-        const prevSpeed = (before[v.id] - earlier[v.id]) / 0.08
-        const braking = p.speed < prevSpeed - 12 || p.speed < 5
+        const prevSpeed = (Math.abs(before[v.id] - earlier[v.id]) / 0.08)
+        // parked cars (never animated) keep their brake lights off
+        const moves = tracks.some((tr) => tr.id === v.id)
+        const braking = moves && (p.speed < prevSpeed - 12 || p.speed < 5)
         const moving = Math.abs(p.lane - Math.round(p.lane)) > 0.02
         const startedLane = base[`${v.id}.lane`]
         const showSignal = v.signal && (moving || Math.abs(p.lane - startedLane) < 0.02)
@@ -140,7 +167,7 @@ export function RoadScene({ scene, playback, t = 0, quiet, selectable = [], sele
           <g key={v.id} transform={`translate(${p.x} ${p.y}) rotate(${p.angle})`}>
             {v.player && <rect className="player-halo" x={-w / 2 - 9} y={-l / 2 - 9} width={w + 18} height={l + 18} rx={w * 0.45} />}
             {selected === v.id && <rect className="pick-ring" x={-w / 2 - 12} y={-l / 2 - 12} width={w + 24} height={l + 24} rx={w * 0.5} />}
-            <Vehicle kind={v.kind} color={v.color} braking={braking} signal={showSignal ? v.signal : undefined} />
+            <Vehicle kind={v.kind} color={v.color} braking={braking} signal={showSignal ? v.signal : undefined} stopArm={v.stopArm} />
             {canPick && (
               <rect
                 className="hit"
@@ -169,7 +196,8 @@ export function RoadScene({ scene, playback, t = 0, quiet, selectable = [], sele
       <rect x="0" y="0" width="1000" height="1000" fill="url(#vignette)" pointerEvents="none" />
 
       {events.map((e, i) => {
-        const p = poses[e.near]
+        const ped = scene.pedestrians?.find((x) => x.id === e.near)
+        const p = ped ? { x: L.xOf(now[ped.id]), y: Y(now[`${ped.id}.s`]) } : poses[e.near]
         if (!p) return null
         const w = e.label.length * 9.4 + 28
         return (
@@ -201,11 +229,55 @@ export function RoadScene({ scene, playback, t = 0, quiet, selectable = [], sele
             </g>
           )
         })}
+      {player && scene.speedometer && <Speedometer
+          mph={Math.round(Math.max(0, poses[player.id].speed) * 0.125)}
+          limit={scene.speedometer.zone && cam >= scene.speedometer.zone.start ? scene.speedometer.zone.limit : scene.speedometer.limit}
+        />}
     </svg>
   )
 }
 
 /* ---------- pieces ---------- */
+
+/** 1 scene unit is about 5.6 cm, so 1 unit per second is about 0.125 mph. */
+function Speedometer({ mph, limit }: { mph: number; limit?: number }) {
+  const over = limit !== undefined && mph > limit + 1
+  return (
+    <g transform={`translate(${VIEW.x + 14} ${VIEW.y + VIEW.w - 14 - 76})`} pointerEvents="none" className="speedo">
+      <rect width={150} height={76} rx={10} fill="rgba(22,25,29,0.9)" />
+      <text x={14} y={22} className="panel-caption">
+        Your speed
+      </text>
+      <text x={14} y={62} className={over ? 'speedo-num over' : 'speedo-num'}>
+        {mph}
+      </text>
+      <text x={64} y={62} className="panel-caption">
+        mph
+      </text>
+      {limit !== undefined && (
+        <g transform="translate(104 10)">
+          <rect width={36} height={56} rx={4} fill="#fff" stroke="#1f2226" strokeWidth="2" />
+          <text x={18} y={17} textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#1f2226">
+            LIMIT
+          </text>
+          <text x={18} y={44} textAnchor="middle" fontSize="21" fontWeight="800" fill="#1f2226">
+            {limit}
+          </text>
+        </g>
+      )}
+    </g>
+  )
+}
+
+function Crosswalk({ y, x1, x2 }: { y: number; x1: number; x2: number }) {
+  const bars: React.ReactNode[] = []
+  for (let x = x1 + 6; x < x2 - 8; x += 21) bars.push(<rect key={x} x={x} y={y - 17} width={11} height={34} />)
+  return (
+    <g fill="#F2F1EC" opacity="0.92">
+      {bars}
+    </g>
+  )
+}
 
 type Layout = ReturnType<typeof layout>
 
@@ -220,9 +292,16 @@ function RoadMarkings({ scene, L, Y, xR, samples, cam }: { scene: RoadSpec; L: L
 
   // dashed lines between your direction's lanes
   // (the line beside an ending lane is drawn separately, so it stops where the lane ends)
-  for (let i = 1; i < scene.lanes - (scene.laneEnds ? 1 : 0); i++) {
+  for (let i = 1; i < scene.lanes - (scene.laneEnds || scene.parking ? 1 : 0); i++) {
     const x = L.xL + i * LANE
     lines.push(<line key={`d${i}`} x1={x} x2={x} y1={top} y2={bottom} stroke={paint} strokeWidth="4" strokeDasharray="34 46" strokeDashoffset={dashOffset} />)
+  }
+  if (scene.parking) {
+    const x = L.xL + (scene.lanes - 1) * LANE
+    lines.push(<line key="park" x1={x} x2={x} y1={top} y2={bottom} stroke={paint} strokeWidth="4" />)
+    lines.push(
+      <line key="ticks" x1={x + LANE - 14} x2={x + LANE - 14} y1={top} y2={bottom} stroke={paint} strokeWidth="28" strokeDasharray="3 117" strokeDashoffset={-(cam % 120)} />,
+    )
   }
   // oncoming lanes
   for (let i = 1; i < L.onc; i++) {
@@ -277,7 +356,44 @@ function RampApproach({ ramp, Y, laneX }: { ramp: NonNullable<RoadSpec['ramp']>;
   )
 }
 
-function RoadSign({ x, y, kind, text }: { x: number; y: number; kind: 'lane-ends' | 'merge' | 'speed'; text?: string }) {
+type SignKind = NonNullable<RoadSpec['signs']>[number]['kind']
+
+function RoadSign({ x, y, kind, text }: { x: number; y: number; kind: SignKind; text?: string }) {
+  if (kind === 'crosswalk') {
+    return (
+      <g transform={`translate(${x} ${y})`}>
+        <rect x={-1.5} y={0} width={3} height={18} fill="#7b7d80" />
+        <rect x={-16} y={-16} width={32} height={32} rx={3} fill="#C5E125" stroke="#1f2226" strokeWidth="2" transform="rotate(45)" />
+        <g fill="#1f2226">
+          <circle cx={1} cy={-11} r={3} />
+          <path d="M-2 -7h5l2 8 4 8h-4l-3-6-2 3-3 3h-4l4-5 1-5-3 2-3-1z" />
+        </g>
+      </g>
+    )
+  }
+  if (kind === 'school-zone') {
+    return (
+      <g transform={`translate(${x} ${y}) scale(1.25)`}>
+        <rect x={-1.5} y={0} width={3} height={22} fill="#7b7d80" />
+        <g className="lamp-flash">
+          <circle cx={-12} cy={-38} r={9} fill="#ffc21a" opacity="0.4" />
+          <circle cx={-12} cy={-38} r={3.6} fill="#ffc21a" />
+        </g>
+        <g className="lamp-flash" style={{ animationDelay: '0.5s' }}>
+          <circle cx={12} cy={-38} r={9} fill="#ffc21a" opacity="0.4" />
+          <circle cx={12} cy={-38} r={3.6} fill="#ffc21a" />
+        </g>
+        <path d="M0 -32 L15 -21 V-10 H-15 V-21 Z" fill="#C5E125" stroke="#1f2226" strokeWidth="1.5" />
+        <rect x={-15} y={-10} width={30} height={30} rx={2} fill="#fff" stroke="#1f2226" strokeWidth="1.5" />
+        <text y={-1} textAnchor="middle" fontSize="5.5" fontWeight="800" fill="#1f2226">
+          SPEED LIMIT
+        </text>
+        <text y={15} textAnchor="middle" fontSize="14" fontWeight="800" fill="#1f2226">
+          {text}
+        </text>
+      </g>
+    )
+  }
   return (
     <g transform={`translate(${x} ${y})`}>
       <rect x={-1.5} y={0} width={3} height={18} fill="#7b7d80" />

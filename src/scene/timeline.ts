@@ -19,6 +19,10 @@ export function initialValues(scene: SceneSpec): Record<string, number> {
       v[x.id] = x.s
       v[`${x.id}.lane`] = x.lane
     })
+    scene.pedestrians?.forEach((p) => {
+      v[p.id] = p.x
+      v[`${p.id}.s`] = p.s
+    })
     return v
   }
   scene.vehicles.forEach((x) => (v[x.id] = -(x.distance ?? 0)))
