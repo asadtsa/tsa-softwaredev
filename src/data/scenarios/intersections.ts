@@ -42,8 +42,8 @@ export const INTERSECTIONS: Scenario[] = [
           'You and the pickup stopped at the same moment, so neither of you was first. When two drivers arrive together, the driver on the left yields. The pickup is on your right, so it had the right-of-way, and you both entered at once.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0.2, dur: 1.4, to: 150, ease: 'in' },
-            { id: 'pickup', start: 0.1, dur: 1.3, to: 110, ease: 'in' },
+            { id: 'you', start: 0.2, dur: 1.4, to: 150, ease: 'inout' },
+            { id: 'pickup', start: 0.1, dur: 1.3, to: 110, ease: 'inout' },
           ],
           events: [{ at: 1.4, kind: 'conflict', label: 'Near collision', near: 'you' }],
         },
@@ -125,8 +125,8 @@ export const INTERSECTIONS: Scenario[] = [
           'The green car stopped before you did, so it goes first, even though it is turning across your path. Going straight does not give you priority at a stop sign. Arrival order does.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0.2, dur: 1.3, to: 150, ease: 'in' },
-            { id: 'green', start: 0.1, dur: 1.4, to: 170, ease: 'in' },
+            { id: 'you', start: 0.2, dur: 1.3, to: 120, ease: 'inout' },
+            { id: 'green', start: 0.1, dur: 1.4, to: 150, ease: 'inout' },
           ],
           events: [{ at: 1.4, kind: 'conflict', label: 'Near collision', near: 'you' }],
         },
@@ -140,9 +140,9 @@ export const INTERSECTIONS: Scenario[] = [
           'Right. The green car stopped first, so it takes its turn first. You stopped second, so you go once it has turned. The SUV stopped last and waits for both of you.',
         outcome: {
           tracks: [
-            { id: 'green', start: 0.2, dur: 3.6, to: 620 },
+            { id: 'green', start: 0.2, dur: 3.6, to: 900 },
             { id: 'you', start: 2.8, dur: 3.4, to: 440 },
-            { id: 'suv', start: 4.8, dur: 3.6, to: 700 },
+            { id: 'suv', start: 4.8, dur: 3.6, to: 640 },
           ],
           events: [{ at: 2.7, kind: 'clear', label: 'Your turn', near: 'you' }],
         },
@@ -157,8 +157,8 @@ export const INTERSECTIONS: Scenario[] = [
           'The SUV arrived last. Waving it through while the green car is already taking its turn puts two cars in the intersection at once. Follow the arrival order instead of inventing a new one.',
         outcome: {
           tracks: [
-            { id: 'green', start: 0.2, dur: 1.5, to: 150, ease: 'in' },
-            { id: 'suv', start: 0.3, dur: 1.4, to: 120, ease: 'in' },
+            { id: 'green', start: 0.2, dur: 1.5, to: 150, ease: 'inout' },
+            { id: 'suv', start: 0.3, dur: 1.4, to: 120, ease: 'inout' },
           ],
           events: [{ at: 1.5, kind: 'conflict', label: 'Two cars entered at once', near: 'suv' }],
         },
@@ -204,8 +204,8 @@ export const INTERSECTIONS: Scenario[] = [
           'When two drivers facing each other arrive together, the one turning left yields. Your turn crosses the SUV\'s path, and it has the right-of-way.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0.2, dur: 1.5, to: 170, ease: 'in' },
-            { id: 'suv', start: 0.1, dur: 1.3, to: 130, ease: 'in' },
+            { id: 'you', start: 0.2, dur: 1.5, to: 170, ease: 'inout' },
+            { id: 'suv', start: 0.1, dur: 1.3, to: 130, ease: 'inout' },
           ],
           events: [{ at: 1.4, kind: 'conflict', label: 'Near collision', near: 'you' }],
         },
@@ -283,7 +283,7 @@ export const INTERSECTIONS: Scenario[] = [
           'Stopping only gives you the chance to look. Cross traffic here never has to stop, and the car from your left was too close to give you time to get across.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0.3, dur: 1.4, to: 150, ease: 'in' },
+            { id: 'you', start: 0.3, dur: 1.4, to: 150, ease: 'inout' },
             { id: 'cross', start: 0, dur: 1.5, to: 60, ease: 'linear' },
             { id: 'cross', start: 1.5, dur: 0.5, to: 110, ease: 'brake' },
           ],
@@ -397,7 +397,7 @@ export const INTERSECTIONS: Scenario[] = [
           'Racing a car that is already in the intersection is one of the most common causes of side-impact crashes. Its driver expects you to yield, not to speed up.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0, dur: 0.9, to: 110, ease: 'in' },
+            { id: 'you', start: 0, dur: 0.9, to: 80, ease: 'inout' },
             { id: 'suv', start: 0, dur: 0.6, to: 200, ease: 'linear' },
             { id: 'suv', start: 0.6, dur: 0.4, to: 210, ease: 'brake' },
           ],
@@ -448,7 +448,7 @@ export const INTERSECTIONS: Scenario[] = [
           'An emergency vehicle with lights and siren on overrides the normal order. It is closing fast, and pulling out in front of it forced it to brake when every second counts.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0.3, dur: 1.4, to: 150, ease: 'in' },
+            { id: 'you', start: 0.3, dur: 1.4, to: 150, ease: 'inout' },
             { id: 'amb', start: 0, dur: 1.7, to: 60, ease: 'linear' },
             { id: 'amb', start: 1.7, dur: 0.5, to: 110, ease: 'brake' },
           ],

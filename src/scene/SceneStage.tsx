@@ -27,7 +27,7 @@ interface Props {
 export function SceneStage({ scene, outcome, runKey, onDone, status, statusTone = 'neutral', onReplay, replayLabel = 'Replay', selectable, selected, onSelect, quiet }: Props) {
   const { playback, from, to } = useMemo(() => {
     if (!outcome) return { playback: scene.intro, from: 0, to: playbackEnd(scene.intro) }
-    const joined = joinPlayback(scene.intro, outcome)
+    const joined = joinPlayback(scene.intro, outcome, scene)
     return { playback: joined.playback, from: joined.offset, to: playbackEnd(joined.playback) }
   }, [scene, outcome])
 

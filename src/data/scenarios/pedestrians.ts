@@ -379,7 +379,7 @@ export const PEDESTRIANS: Scenario[] = [
           'You were watching oncoming traffic and missed the person in the crosswalk ahead of your turn. They have the right-of-way, and your path crossed theirs.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0, dur: 2, to: 260, ease: 'in' },
+            { id: 'you', start: 0, dur: 2, to: 260, ease: 'inout' },
             { id: 'walker', start: 0, dur: 2, to: 0.45, ease: 'linear' },
           ],
           events: [{ at: 1.7, kind: 'conflict', label: 'Pedestrian in the crosswalk', near: 'walker' }],
@@ -408,7 +408,7 @@ export const PEDESTRIANS: Scenario[] = [
           'A horn does not give you the right-of-way. The person in the crosswalk still has it. Wait for them to pass instead of pushing them to hurry.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0.4, dur: 2, to: 240, ease: 'in' },
+            { id: 'you', start: 0.4, dur: 2, to: 240, ease: 'inout' },
             { id: 'walker', start: 0, dur: 0.6, to: 0.26, ease: 'linear' },
           ],
           events: [

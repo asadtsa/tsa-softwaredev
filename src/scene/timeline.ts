@@ -47,7 +47,8 @@ export const playbackEnd = (pb?: Playback) =>
   Math.max(
     0,
     ...(pb?.tracks ?? []).map((t) => t.start + t.dur),
-    ...(pb?.events ?? []).map((e) => e.at + 1.2),
+    // a near miss ends the replay on that moment, with both vehicles in view; other labels get a moment on screen
+    ...(pb?.events ?? []).map((e) => (e.kind === 'conflict' ? e.at + 0.15 : e.at + 0.6)),
     ...(pb?.signals ?? []).map((s) => s.at + 0.4),
   )
 
@@ -61,17 +62,36 @@ export function signalsAt(scene: IntersectionSpec, pb: Playback | undefined, t: 
   return out
 }
 
-/** Joins the intro and an outcome into one timeline; the outcome starts when the intro ends. */
-export function joinPlayback(intro: Playback | undefined, outcome: Playback | undefined) {
+/**
+ * Joins the intro and an outcome into one timeline; the outcome starts when the intro ends.
+ * Given the scene, vehicles that are cruising at a steady speed when their part of the
+ * timeline runs out keep cruising to the end, instead of freezing in the middle of the road.
+ */
+export function joinPlayback(intro: Playback | undefined, outcome: Playback | undefined, scene?: SceneSpec) {
   const offset = playbackEnd(intro)
-  return {
-    offset,
-    playback: {
-      tracks: [...(intro?.tracks ?? []), ...(outcome?.tracks ?? []).map((t) => ({ ...t, start: t.start + offset }))],
-      events: [...(intro?.events ?? []), ...(outcome?.events ?? []).map((e) => ({ ...e, at: e.at + offset }))],
-      signals: [...(intro?.signals ?? []), ...(outcome?.signals ?? []).map((s) => ({ ...s, at: s.at + offset }))],
-    } satisfies Playback,
+  const playback: Playback = {
+    tracks: [...(intro?.tracks ?? []), ...(outcome?.tracks ?? []).map((t) => ({ ...t, start: t.start + offset }))],
+    events: [...(intro?.events ?? []), ...(outcome?.events ?? []).map((e) => ({ ...e, at: e.at + offset }))],
+    signals: [...(intro?.signals ?? []), ...(outcome?.signals ?? []).map((s) => ({ ...s, at: s.at + offset }))],
   }
+  if (scene) playback.tracks = withCruising(scene, playback.tracks, playbackEnd(playback))
+  return { offset, playback }
+}
+
+function withCruising(scene: SceneSpec, tracks: Track[], end: number): Track[] {
+  const base = initialValues(scene)
+  const extra: Track[] = []
+  for (const v of scene.vehicles) {
+    const mine = tracks.filter((t) => t.id === v.id).sort((a, b) => a.start - b.start)
+    const last = mine[mine.length - 1]
+    if (!last || (last.ease ?? 'inout') !== 'linear' || last.dur <= 0) continue
+    const stop = last.start + last.dur
+    if (stop >= end - 0.01) continue
+    const from = valuesAt(base, tracks, last.start)[v.id]
+    const speed = (last.to - from) / last.dur
+    extra.push({ id: v.id, start: stop, dur: end - stop, to: last.to + speed * (end - stop), ease: 'linear' })
+  }
+  return [...tracks, ...extra]
 }
 
 export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

@@ -4,15 +4,14 @@ import { Vehicle, VehicleDefs, VEHICLE_SIZE } from './Vehicle'
 import { GroundDefs } from './Ground'
 import { Pedestrian } from './Pedestrian'
 import { initialValues, valuesAt } from './timeline'
+import { LANE, TAPER, layout, rightExtra } from './roadGeometry'
 import './scene.css'
 
 // A straight road seen from above, scrolling so your car stays in view.
 // World: `s` runs forward (up the screen). Screen y = PLAYER_Y - (s - camera).
 
-const LANE = 64
 const VIEW = { x: 170, y: 170, w: 660 }
 const PLAYER_Y = 480
-const TAPER = 160
 
 interface Props {
   scene: RoadSpec
@@ -22,34 +21,6 @@ interface Props {
   selectable?: string[]
   selected?: string | null
   onSelect?: (id: string) => void
-}
-
-function layout(scene: RoadSpec) {
-  const onc = scene.oncomingLanes ?? 0
-  const median = scene.kind === 'highway' ? 46 : onc ? 14 : 0
-  const total = (scene.lanes + onc) * LANE + median
-  // centre the carriageway, nudged right so the on-ramp has room on screen
-  const left = 500 - total / 2 - (scene.ramp ? 40 : 0)
-  const xL = left + onc * LANE + median // left edge of your direction
-  /** x of a point `u` lane-widths from your direction's left edge (negative = oncoming side, past the median). */
-  const xOf = (u: number) => (u >= 0 ? xL + u * LANE : xL - median + u * LANE)
-  const laneX = (lane: number) => xOf(lane + 0.5)
-  return { onc, median, left, xL, laneX, xOf }
-}
-
-/** Extra width on the right of your direction at s: +1 lane along the ramp, -1 lane after a lane ends. */
-function rightExtra(scene: RoadSpec, s: number) {
-  let extra = 0
-  if (scene.ramp) {
-    const { start, end } = scene.ramp
-    if (s >= start && s <= end) extra += s > end - TAPER ? (end - s) / TAPER : 1
-  }
-  if (scene.laneEnds) {
-    const { at } = scene.laneEnds
-    if (s >= at) extra -= 1
-    else if (s > at - TAPER) extra -= (s - (at - TAPER)) / TAPER
-  }
-  return extra
 }
 
 export function RoadScene({ scene, playback, t = 0, quiet, selectable = [], selected, onSelect }: Props) {
@@ -203,7 +174,7 @@ export function RoadScene({ scene, playback, t = 0, quiet, selectable = [], sele
         return (
           <g key={i} transform={`translate(${p.x} ${p.y})`} className={`event event-${e.kind}`} pointerEvents="none">
             {e.kind === 'conflict' && <circle r={50} className="event-ring" />}
-            <g transform={`translate(${Math.min(Math.max(p.x, VIEW.x + w / 2 + 8), VIEW.x + VIEW.w - w / 2 - 8) - p.x} -66)`}>
+            <g transform={`translate(${Math.min(Math.max(p.x, VIEW.x + w / 2 + 8), VIEW.x + VIEW.w - w / 2 - 8) - p.x} ${p.y > PLAYER_Y + 20 && p.y < VIEW.y + VIEW.w - 80 ? 66 : -66})`}>
               <rect x={-w / 2} y={-15} width={w} height={30} rx={15} />
               <text y={5.5} textAnchor="middle">
                 {e.label}

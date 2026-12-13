@@ -60,7 +60,7 @@ export const SIGNALS: Scenario[] = [
         outcome: {
           tracks: [
             { id: 'you', start: 0, dur: 7, to: 580, ease: 'linear' },
-            { id: 'cross', start: 3.4, dur: 0.9, to: 40, ease: 'in' },
+            { id: 'cross', start: 3.4, dur: 0.9, to: 40, ease: 'inout' },
           ],
           signals: [
             { at: 2.9, set: ns(L('red')) },
@@ -222,7 +222,7 @@ export const SIGNALS: Scenario[] = [
           'A green light gives you the right-of-way, but it does not stop other drivers from running their red. The car on your left was clearly not stopping, and you pulled out in front of it.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0.3, dur: 1.4, to: 150, ease: 'in' },
+            { id: 'you', start: 0.3, dur: 1.4, to: 150, ease: 'inout' },
             { id: 'runner', start: 0, dur: 1.1, to: 60, ease: 'linear' },
             { id: 'runner', start: 1.1, dur: 0.4, to: 95, ease: 'brake' },
           ],
@@ -319,7 +319,7 @@ export const SIGNALS: Scenario[] = [
         outcome: {
           tracks: [
             { id: 'you', start: 0, dur: 0.8, to: 0, ease: 'out' },
-            { id: 'you', start: 1, dur: 1.3, to: 150, ease: 'in' },
+            { id: 'you', start: 1, dur: 1.3, to: 150, ease: 'inout' },
             { id: 'cross', start: 0, dur: 2.2, to: 110, ease: 'brake' },
           ],
           events: [
@@ -389,7 +389,7 @@ export const SIGNALS: Scenario[] = [
           'A flashing yellow arrow allows the turn, but only after you yield to oncoming traffic and pedestrians. The oncoming car had a green light and the right-of-way.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0.2, dur: 1.5, to: 170, ease: 'in' },
+            { id: 'you', start: 0.2, dur: 1.5, to: 170, ease: 'inout' },
             { id: 'second', start: 0, dur: 1, to: 50, ease: 'linear' },
             { id: 'second', start: 1, dur: 0.4, to: 90, ease: 'brake' },
           ],
@@ -544,7 +544,7 @@ export const SIGNALS: Scenario[] = [
         outcome: {
           tracks: [
             { id: 'you', start: 0, dur: 1.4, to: 150 },
-            { id: 'right', start: 0.3, dur: 1.2, to: 100, ease: 'in' },
+            { id: 'right', start: 0.3, dur: 1.2, to: 100, ease: 'inout' },
           ],
           events: [{ at: 1.4, kind: 'conflict', label: 'Near collision', near: 'you' }],
         },
@@ -574,8 +574,8 @@ export const SIGNALS: Scenario[] = [
         outcome: {
           tracks: [
             { id: 'you', start: 0, dur: 0.9, to: 0, ease: 'out' },
-            { id: 'you', start: 1.1, dur: 1.3, to: 150, ease: 'in' },
-            { id: 'right', start: 1.2, dur: 1.2, to: 100, ease: 'in' },
+            { id: 'you', start: 1.1, dur: 1.3, to: 150, ease: 'inout' },
+            { id: 'right', start: 1.2, dur: 1.2, to: 100, ease: 'inout' },
           ],
           events: [{ at: 2.3, kind: 'conflict', label: 'Near collision', near: 'you' }],
         },

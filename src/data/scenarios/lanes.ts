@@ -49,7 +49,7 @@ export const LANES: Scenario[] = [
             { id: 'you', start: 0, dur: 2, to: 990, ease: 'linear' },
             { id: 'hidden', start: 0, dur: 2, to: 940, ease: 'linear' },
             { id: 'slow', start: 0, dur: 2, to: 1150, ease: 'linear' },
-            { id: 'you.lane', start: 0.2, dur: 0.8, to: 0.45 },
+            { id: 'you.lane', start: 0.2, dur: 0.8, to: 0.66 },
             { id: 'you.lane', start: 1, dur: 0.6, to: 1 },
           ],
           events: [{ at: 0.9, kind: 'conflict', label: 'Car in your blind spot', near: 'you' }],
@@ -82,7 +82,7 @@ export const LANES: Scenario[] = [
           tracks: [
             { id: 'you', start: 0, dur: 1.8, to: 1130, ease: 'linear' },
             { id: 'hidden', start: 0, dur: 1.8, to: 860, ease: 'brake' },
-            { id: 'slow', start: 0, dur: 1.8, to: 1120, ease: 'linear' },
+            { id: 'slow', start: 0, dur: 1.8, to: 1200, ease: 'linear' },
             { id: 'you.lane', start: 0.9, dur: 0.7, to: 0 },
           ],
           events: [{ at: 1.3, kind: 'conflict', label: 'Cut off', near: 'hidden' }],
@@ -109,7 +109,7 @@ export const LANES: Scenario[] = [
       layout: 'road',
       kind: 'highway',
       lanes: 2,
-      ramp: { start: 200, end: 1500 },
+      ramp: { start: -200, end: 1500 },
       pauseForDecision: true,
       signs: [{ s: 1100, kind: 'merge' }],
       vehicles: [
@@ -155,8 +155,8 @@ export const LANES: Scenario[] = [
           tracks: [
             { id: 'you', start: 0, dur: 3.2, to: 1700, ease: 'linear' },
             { id: 'suv', start: 0, dur: 3.2, to: 1936, ease: 'linear' },
-            { id: 'farback', start: 0, dur: 3.2, to: 1356, ease: 'linear' },
-            { id: 'ramp2', start: 0, dur: 3.2, to: 1420, ease: 'linear' },
+            { id: 'farback', start: 0, dur: 3.2, to: 1256, ease: 'linear' },
+            { id: 'ramp2', start: 0, dur: 3.2, to: 1460, ease: 'linear' },
             { id: 'you.lane', start: 1.2, dur: 1.1, to: 1 },
             { id: 'ramp2.lane', start: 2.1, dur: 1, to: 1 },
           ],
@@ -250,7 +250,7 @@ export const LANES: Scenario[] = [
           tracks: [
             { id: 'you', start: 0, dur: 2.2, to: 1490, ease: 'linear' },
             { id: 'merge', start: 0, dur: 2.2, to: 1250, ease: 'brake' },
-            { id: 'merge.lane', start: 0.9, dur: 0.5, to: 1.6 },
+            { id: 'merge.lane', start: 0.9, dur: 0.5, to: 1.75 },
             { id: 'merge.lane', start: 1.4, dur: 0.4, to: 2 },
             { id: 'follow', start: 0, dur: 2.2, to: 1190, ease: 'linear' },
           ],
@@ -318,9 +318,9 @@ export const LANES: Scenario[] = [
           'The distance looked fine, but the car was closing on you quickly. A gap that shrinks that fast is not a gap, and the other driver had to brake hard.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0, dur: 2, to: 1200, ease: 'linear' },
+            { id: 'you', start: 0, dur: 1.8, to: 1140, ease: 'linear' },
             { id: 'you.lane', start: 0.2, dur: 1, to: 0 },
-            { id: 'fast', start: 0, dur: 2, to: 950, ease: 'brake' },
+            { id: 'fast', start: 0, dur: 1.8, to: 840, ease: 'brake' },
           ],
           events: [{ at: 1.1, kind: 'conflict', label: 'Forced to brake hard', near: 'fast' }],
         },
@@ -423,7 +423,7 @@ export const LANES: Scenario[] = [
           'There was a safe gap available. Stopping where a lane ends forces you to merge from a standstill, which is harder and surprises the drivers around you.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0, dur: 2.6, to: 880, ease: 'brake' },
+            { id: 'you', start: 0, dur: 2.6, to: 800, ease: 'brake' },
             { id: 'ahead', start: 0, dur: 2.6, to: 980, ease: 'linear' },
             { id: 'behind', start: 0, dur: 2.6, to: 720, ease: 'linear' },
           ],
@@ -439,11 +439,11 @@ export const LANES: Scenario[] = [
           'The gray car was already ahead of you. Racing to cut in front of it left no space, and the other driver had to brake to avoid you.',
         outcome: {
           tracks: [
-            { id: 'you', start: 0, dur: 2, to: 1200, ease: 'linear' },
+            { id: 'you', start: 0, dur: 1.75, to: 1100, ease: 'linear' },
             { id: 'ahead', start: 0, dur: 0.8, to: 620, ease: 'linear' },
-            { id: 'ahead', start: 0.8, dur: 1.2, to: 880, ease: 'brake' },
-            { id: 'behind', start: 0, dur: 2, to: 600, ease: 'linear' },
-            { id: 'you.lane', start: 0.8, dur: 0.7, to: 0 },
+            { id: 'ahead', start: 0.8, dur: 0.95, to: 820, ease: 'brake' },
+            { id: 'behind', start: 0, dur: 1.75, to: 550, ease: 'linear' },
+            { id: 'you.lane', start: 0.7, dur: 0.7, to: 0 },
           ],
           events: [{ at: 1.2, kind: 'conflict', label: 'Cut off', near: 'ahead' }],
         },
